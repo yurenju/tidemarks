@@ -94,7 +94,7 @@ export default defineConfig({
         // not the dark one because both icons below are painted on that same paper — a splash
         // screen in night colours would frame them in a rectangle of the wrong century.
         background_color: "#f4eee2",
-        // **There is deliberately no `theme_color` here**, and the absence is the feature.
+        // **The manifest deliberately has no `theme_color`**, and the absence is the feature.
         //
         // On Android an installed PWA paints the system status bar — the strip carrying the
         // clock and the battery — from this member, and from nothing else: the document's
@@ -104,7 +104,7 @@ export default defineConfig({
         // fault onto the light theme. The manifest member that would have ended the choice
         // (`user_preferences.color_scheme_dark`) was reviewed in 2021 and never shipped.
         //
-        // Leaving it out hands the bar to the system's own light/dark setting instead, which
+        // Having none hands the bar to the system's own light/dark setting instead, which
         // is what the reader's theme follows by default — so the bar sits a shade off the page
         // rather than opposite it. Measured on probes that gave the manifest, the tag, and a
         // runtime write three different colours.
@@ -116,8 +116,20 @@ export default defineConfig({
         // Accepted knowingly: the seam is what a reader sees constantly, and this is a state
         // they choose, can see, and can undo.
         //
+        // **The bar at the bottom comes from here too**, in newer Chrome: it paints the system
+        // navigation bar, the strip behind the gesture handle, from the same member, and with
+        // none it takes the system's setting as well. Read from Chromium's source
+        // (`WebappIntentDataProvider.getNavigationBarColor`), not measured on a device.
+        //
         // ⚠️ **Android only.** Desktop Chromium's title bar and iOS's status bar both follow
         // the document, so they track the theme either way; nothing here reaches them.
+        //
+        // ⚠️ **It has to be spelled `undefined`, not merely left out.** The plugin lays this
+        // object over defaults of its own, and its default is a green (`#42b883`) that then ships
+        // in both themes. An explicit `undefined` wins over that and is dropped from the JSON;
+        // `lib/web-manifest.test.ts` holds it there. The build warns that the app cannot be
+        // installed without the member. It can.
+        theme_color: undefined,
         icons: [
           { src: "favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
           // Android crops a maskable icon to whatever shape the launcher uses, so this one is
